@@ -25,3 +25,4 @@ RELEASE_NOTES_*.md
 
 # Local Command Code tooling state (not part of the app)
 .commandcode/
+.DS_Store
