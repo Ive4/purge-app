@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "displayName": "Purge",
+  "services": [],
+  "deliveries": [
+    {
+      "artifactPatterns": [
+        "build/Purge.app"
+      ],
+      "command": "mkdir -p build && xcodebuild -project purge.xcodeproj -scheme purge -configuration Release -derivedDataPath build/DerivedData -disableAutomaticPackageResolution COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGN_IDENTITY=\"\" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build && rm -rf build/Purge.app && cp -R build/DerivedData/Build/Products/Release/Purge.app build/Purge.app && codesign --force --deep --sign - build/Purge.app",
+      "id": "macos-app",
+      "name": "macOS App",
+      "notifyOnFinish": true,
+      "postActions": [
+        {
+          "id": "install",
+          "kind": "install_macos_app",
+          "label": "安装"
+        },
+        {
+          "id": "open",
+          "kind": "open_file",
+          "label": "打开"
+        }
+      ]
+    },
+    {
+      "artifactPatterns": [
+        "build/Purge.dmg"
+      ],
+      "command": "mkdir -p build && xcodebuild -project purge.xcodeproj -scheme purge -configuration Release -derivedDataPath build/DerivedData -disableAutomaticPackageResolution COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGN_IDENTITY=\"\" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build && rm -rf build/Purge.app build/Purge.dmg && cp -R build/DerivedData/Build/Products/Release/Purge.app build/Purge.app && codesign --force --deep --sign - build/Purge.app && hdiutil create -volname \"Purge\" -srcfolder build/Purge.app -ov -format UDZO build/Purge.dmg",
+      "id": "macos-dmg",
+      "name": "DMG",
+      "notifyOnFinish": true,
+      "postActions": [
+        {
+          "id": "open",
+          "kind": "open_file",
+          "label": "打开"
+        }
+      ]
+    }
+  ]
+}
