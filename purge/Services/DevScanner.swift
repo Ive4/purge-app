@@ -18,6 +18,11 @@ enum DeveloperScanEvent {
     /// Claude's Cowork VM disk while it can't be removed, such as while Claude is
     /// open. Shown with its checkbox off, never offered (#545).
     case coworkVMImageHeld(CoworkVMImageScanPolicy.Hold)
+    /// Sent after the git worktree rows, while Settings' Show pull requests from
+    /// GitHub is on (#530): asks GitHub about them and returns their facts by
+    /// worktree path. The scan ends without it, since GitHub can take many
+    /// seconds and only decides the rows' icons.
+    case pullRequestsAwaited(@Sendable () async -> [String: FinishedWorktreeScanPolicy.Facts])
 }
 
 /// `nonisolated` for the same reason as `CacheScanner` — a probe confirmed
@@ -57,6 +62,7 @@ nonisolated final class DevScanner {
         "Composer Cache": "composer",
         "Cargo Registry": "cargo",
         CargoTargetDirScanPolicy.label: CargoTargetDirScanPolicy.explanationKey,
+        "sccache Compiler Cache": "sccache-cache",
         "Terraform Cache": "terraform",
         "GitHub Actions Cache": "githubactions",
         "Vagrant Cache": "vagrant",
@@ -230,42 +236,10 @@ nonisolated final class DevScanner {
             )
         }
         let key = toolExplanationKeys[toolLabel] ?? toolLabel
-        if toolLabel == "Xcode Archives", let path = primaryPath {
-            let base = SafetyInfo.fromExplanationDatabase(
-                key: key,
-                friendlyFallback: toolLabel
-            )
-            if folderContainsXCArchive(at: path) { return base }
-            return SafetyInfo(
-                level: .safe,
-                headline: base.headline,
-                explanation: base.explanation,
-                recoverySteps: base.recoverySteps,
-                reinstallCommand: base.reinstallCommand
-            )
-        }
         return SafetyInfo.fromExplanationDatabase(
             key: key,
             friendlyFallback: toolLabel
         )
-    }
-
-    nonisolated static func folderContainsXCArchive(at root: URL) -> Bool {
-        guard FileManager.default.fileExists(atPath: root.path) else { return false }
-        guard let enumerator = FileManager.default.enumerator(
-            at: root,
-            includingPropertiesForKeys: [.isDirectoryKey],
-            options: [.skipsHiddenFiles]
-        ) else { return false }
-
-        for case let url as URL in enumerator {
-            guard url.lastPathComponent.hasSuffix(".xcarchive") else { continue }
-            var isDir: ObjCBool = false
-            if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue {
-                return true
-            }
-        }
-        return false
     }
 
     func scanDevToolsStream(access: ScanAccess) -> AsyncStream<DeveloperScanEvent> {
@@ -328,7 +302,7 @@ nonisolated final class DevScanner {
                 // The worktree checks run on threads of their own, which can't
                 // see this task's cancellation, so a flag carries it to them.
                 let cancelled = OSAllocatedUnfairLock(initialState: false)
-                let (tools, jobs) = await withTaskCancellationHandler {
+                let (tools, jobs, worktrees) = await withTaskCancellationHandler {
                     self.scanWorktreesAndBuildFolders(access: access, isCancelled: { cancelled.withLock { $0 } })
                 } onCancel: {
                     cancelled.withLock { $0 = true }
@@ -341,6 +315,9 @@ nonisolated final class DevScanner {
                 for tool in tools {
                     if Task.isCancelled { return }
                     continuation.yield(.devToolFound(tool))
+                }
+                if !worktrees.isEmpty, GitHubPullRequests.isEnabled() {
+                    continuation.yield(.pullRequestsAwaited { await FinishedWorktreeScanPolicy.pullRequestFacts(of: worktrees) })
                 }
                 await self.runDevToolSizeJobs(jobs, continuation: continuation)
             }
@@ -1071,6 +1048,9 @@ nonisolated final class DevScanner {
             // The build folder Cargo shares across projects, when one is set.
             // Check First: every project that uses it rebuilds from scratch.
             (CargoTargetDirScanPolicy.label, CargoTargetDirScanPolicy.rowPaths()),
+            // Check First: every C, C++ and Rust project that uses it compiles from
+            // scratch (#600). A cache moved with `SCCACHE_DIR` is not listed.
+            ("sccache Compiler Cache", [home.appendingPathComponent("Library/Caches/Mozilla.sccache", isDirectory: true)]),
 
             ("Terraform Cache", [
                 home.appendingPathComponent(".terraform.d/plugin-cache", isDirectory: true)
@@ -1157,7 +1137,7 @@ nonisolated final class DevScanner {
     private func scanWorktreesAndBuildFolders(
         access: ScanAccess,
         isCancelled: @escaping @Sendable () -> Bool = { false }
-    ) -> ([DevTool], [DevToolSizeJob]) {
+    ) -> ([DevTool], [DevToolSizeJob], [FinishedWorktreeScanPolicy.Found]) {
         let home = FileManager.default.homeDirectoryForCurrentUser
         let worktrees = FinishedWorktreeScanPolicy.definitions(
             home: home,
@@ -1165,11 +1145,12 @@ nonisolated final class DevScanner {
             buildFolders: XcodeBuildFolderScanPolicy.offeredFolders(home: home, access: access),
             isCancelled: isCancelled
         )
-        return devTools(
+        let (tools, jobs) = devTools(
             from: XcodeBuildFolderScanPolicy.rows(for: worktrees.otherBuildFolders) + worktrees.worktrees,
             home: home,
             access: access
         )
+        return (tools, jobs, worktrees.found)
     }
 
     private func devTools(

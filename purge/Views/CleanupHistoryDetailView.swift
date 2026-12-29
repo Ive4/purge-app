@@ -62,7 +62,25 @@ struct CleanupHistoryDetailView: View {
                     .padding(.horizontal, AppStyle.Spacing.medium)
                     .padding(.vertical, AppStyle.Spacing.small)
             }
+
+            if let snapshotNote {
+                InsetCardDivider()
+                Text(snapshotNote)
+                    .font(AppStyle.Typography.callout)
+                    .foregroundStyle(AppColors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, AppStyle.Spacing.medium)
+                    .padding(.vertical, AppStyle.Spacing.small)
+            }
         }
+    }
+
+    /// Why the disk gave back less than this clean deleted (#608). The snapshots
+    /// may be gone by now, so it is told as past.
+    var snapshotNote: String? {
+        guard entry.snapshotsHeldSpace == true else { return nil }
+        return String(localized: "The disk gave back less than was deleted. Time Machine snapshots may have held the rest.")
     }
 
     struct SummaryFact: Equatable {
@@ -274,7 +292,9 @@ struct CleanupHistoryDetailView: View {
     /// The file or folder's name. An Xcode component's asset folder is named by
     /// a hash, so it shows as the component instead (#132).
     private func itemName(_ fileURL: URL) -> String {
-        XcodeComponent.Kind(assetFolder: fileURL)?.displayName ?? fileURL.lastPathComponent
+        XcodeComponent.Kind(assetFolder: fileURL)?.displayName
+            ?? VNProjectScanPolicy.historyTitle(path: fileURL.path)
+            ?? fileURL.lastPathComponent
     }
 
     /// The item's folder, with iCloud Drive's own folder named as Finder names it.

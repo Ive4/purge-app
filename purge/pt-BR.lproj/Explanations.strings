@@ -317,7 +317,7 @@
 "Rebar3 Cache" = "Cache do Rebar3";
 "Records of app crashes saved by macOS. Safe to delete. These are only useful if you are reporting a bug to an app developer." = "Registros de falhas de apps salvos pelo macOS. Pode apagar. Só servem para relatar um bug ao desenvolvedor do app.";
 "Reminders Service" = "Serviço de Lembretes";
-"Render cache and optimized media DaVinci Resolve keeps in your Movies folder. Resolve renders it again as you work, which takes time on large projects." = "Cache de render e mídia otimizada do DaVinci Resolve na pasta Filmes. O Resolve renderiza de novo ao trabalhar, o que demora em projetos grandes.";
+"Render cache and optimized media from DaVinci Resolve. Resolve renders the cache again as you work, but makes optimized media again only if you ask it to." = "Cache de render e mídia otimizada do DaVinci Resolve. O Resolve renderiza o cache de novo ao trabalhar, mas só recria a mídia otimizada se você pedir.";
 "Rendered frames EffectCraft keeps so effects preview without rendering again. Safe to delete; EffectCraft renders them again when you open a project." = "Quadros que o EffectCraft guarda para prévias sem renderizar de novo. Pode apagar; o EffectCraft os renderiza de novo ao abrir um projeto.";
 "Rendered previews and conformed audio from Premiere Pro and After Effects. The apps rebuild them on next launch, which can take minutes on large projects." = "Prévias renderizadas e áudio conformado do Premiere Pro e do After Effects. Os apps os recriam ao abrir, o que pode levar minutos em projetos grandes.";
 "RevenueCat Purchases" = "Compras RevenueCat";
@@ -641,3 +641,9 @@
 /* cargo-target-dir */
 "Shared Cargo Target Folder" = "Pasta target Compartilhada do Cargo";
 "Build output Cargo shares across your Rust projects. cargo build makes it again, but every project rebuilds from scratch, and programs run from it are gone until then." = "Build que o Cargo compartilha entre projetos Rust. cargo build a refaz, mas cada projeto recompila do zero e os programas rodados dela somem até lá.";
+/* sccache-cache */
+"sccache Compiler Cache" = "Cache do Compilador sccache";
+"Compiled output sccache keeps to speed up builds. Stop sccache first, or it saves nothing new until it restarts. The next builds take longer." = "Compilados que o sccache guarda para acelerar builds. Pare o sccache antes, ou ele não salva nada até reiniciar. Os próximos builds demoram mais.";
+/* vn-project */
+"VN Project" = "Projeto do VN";
+"A video project in VN and the clips VN copied into it, which may be your only copies. VN can't open it again unless you put it back from the Trash." = "Um projeto de vídeo do VN e os clipes copiados para ele, que podem ser suas únicas cópias. O VN só o abre de novo se você o devolver do Lixo.";

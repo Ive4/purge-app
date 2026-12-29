@@ -1334,6 +1334,15 @@
     "kind": "build"
   },
   {
+    "key": "sccache-cache",
+    "display_name": "sccache Compiler Cache",
+    "tag": "medium",
+    "explanation": "Compiled output sccache keeps to speed up builds. Stop sccache first, or it saves nothing new until it restarts. The next builds take longer.",
+    "bundle_ids": [],
+    "aliases": [],
+    "kind": "build"
+  },
+  {
     "key": "terraform",
     "display_name": "Terraform Plugin Cache",
     "tag": "safe",
@@ -3354,8 +3363,8 @@
   {
     "key": "davinci-cacheclip",
     "display_name": "DaVinci Resolve Render Cache",
-    "tag": "safe",
-    "explanation": "Render cache and optimized media DaVinci Resolve keeps in your Movies folder. Resolve renders it again as you work, which takes time on large projects.",
+    "tag": "medium",
+    "explanation": "Render cache and optimized media from DaVinci Resolve. Resolve renders the cache again as you work, but makes optimized media again only if you ask it to.",
     "bundle_ids": [],
     "aliases": [
       "CacheClip"
@@ -3973,5 +3982,16 @@
       "slack-cache"
     ],
     "kind": "messaging"
+  },
+  {
+    "key": "vn-project",
+    "display_name": "VN Project",
+    "tag": "medium",
+    "explanation": "A video project in VN and the clips VN copied into it, which may be your only copies. VN can't open it again unless you put it back from the Trash.",
+    "bundle_ids": [],
+    "aliases": [
+      "VN Project"
+    ],
+    "kind": "media"
   }
 ]

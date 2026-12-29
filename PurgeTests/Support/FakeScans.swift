@@ -23,6 +23,16 @@ final class FakeScans {
     var everythingElseEvents: [EverythingElseMeasureEvent] = []
     /// What the Command-line tools scan returns (#225).
     var commandLineTools = CommandLineToolScanResult()
+    /// The apps an uninstaller scan finds and what each app's total counts.
+    /// Nil runs the real scan, so a test that calls `scanInstalledApps` sets both.
+    var installedApps: (() -> AsyncStream<InstalledApp>)?
+    var appLeftovers: ((InstalledApp) -> AsyncStream<UninstallItem>)?
+    /// The leftovers of removed apps. Nil runs the real scan, so a test that calls
+    /// `scanOrphanLeftovers` sets it.
+    var orphanLeftovers: (() -> AsyncStream<UninstallItem>)?
+    /// Large Files events sent by the test one at a time, in place of
+    /// `largeFileEvents`.
+    var largeFileList: HeldList<LargeFileScanEvent>?
     private(set) var everythingElseAccesses: [ScanAccess] = [] { didSet { scanStarted() } }
     /// The sizes each walk was handed as already measured, in call order.
     private(set) var everythingElseKnownSizes: [[String: Int64]] = []
@@ -36,6 +46,10 @@ final class FakeScans {
     var holdsEverythingElseFolderPaths: Set<String> = []
     /// Every folder sizing asked for, in order, with the access it was given.
     private(set) var everythingElseFolderRequests: [(path: String, access: ScanAccess)] = [] { didSet { scanStarted() } }
+    /// When each of `everythingElseFolderRequests` came in, so a test of the gap
+    /// between two sizings measures the gap itself. Checking that nothing has
+    /// happened "yet" fails when the machine stalls past the gap.
+    private(set) var everythingElseFolderRequestTimes: [ContinuousClock.Instant] = []
     /// Every folder the Everything else map asked to watch (#527), in order.
     private(set) var watchedFolderRequests: [String] = []
     /// Makes the next folder watches fail to start, as FSEvents can.
@@ -128,7 +142,8 @@ final class FakeScans {
         gitChecker: GitStatusChecker = GitStatusChecker(),
         fileDeleter: FileDeleter = FileDeleter(),
         trashedCopyRemover: TrashedCopyRemover = TrashedCopyRemover(),
-        lastScanStore: LastScanStore? = nil
+        lastScanStore: LastScanStore? = nil,
+        uninstallScanner: AppUninstallScanner = AppUninstallScanner()
     ) -> PurgeStore {
         let store = PurgeStore(
             defaults: defaults,
@@ -137,7 +152,8 @@ final class FakeScans {
             fileDeleter: fileDeleter,
             trashedCopyRemover: trashedCopyRemover,
             lastScanStore: lastScanStore,
-            scanRecordStore: scanRecordStore
+            scanRecordStore: scanRecordStore,
+            uninstallScanner: uninstallScanner
         )
         // No test stops or starts a real launchd job (#462).
         store.startupJobStopper = { _ in .notLoaded }
@@ -299,6 +315,7 @@ final class FakeScans {
             largeFiles: { minBytes, _ in
                 self.largeFileScanCount += 1
                 self.events.append("largeFiles")
+                if let list = self.largeFileList { return list.stream() }
                 let (stream, continuation) = AsyncStream<LargeFileScanEvent>.makeStream()
                 self.largeFileEvents.forEach { continuation.yield($0) }
                 if self.holdsLargeFiles {
@@ -337,6 +354,7 @@ final class FakeScans {
             },
             everythingElseFolder: { url, _, access, progress in
                 let path = OverviewSizedItem.normalized(url.standardizedFileURL.path)
+                self.everythingElseFolderRequestTimes.append(.now)
                 self.everythingElseFolderRequests.append((path, access))
                 if self.holdsEverythingElseFolders {
                     progress(0.5)
@@ -383,7 +401,10 @@ final class FakeScans {
             folderIsGone: { [goneTiles] url in
                 goneTiles.contains(OverviewSizedItem.normalized(url.standardizedFileURL.path))
             },
-            trashEntryNames: { [trashNames] in trashNames.all() }
+            trashEntryNames: { [trashNames] in trashNames.all() },
+            installedApps: installedApps,
+            appLeftovers: appLeftovers,
+            orphanLeftovers: orphanLeftovers
         )
     }
 }

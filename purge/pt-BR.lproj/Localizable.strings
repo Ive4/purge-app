@@ -542,6 +542,8 @@
 "Kept" = "Mantido";
 "Kept only in iCloud" = "Mantido só no iCloud";
 "Kept, still used by %@" = "Mantido, ainda usado por %@";
+"Purge can't read %@. An app there may use these leftovers, so they stay." = "O Purge não consegue ler %@. Um app de lá pode usar estes restos, então eles ficam.";
+"Purge couldn't read %@. An app there may use the leftovers, so Purge kept them." = "O Purge não conseguiu ler %@. Um app de lá pode usar os restos, então o Purge os manteve.";
 "Large Files" = "Arquivos Grandes";
 "Large Files and the uninstaller are open now too." = "Arquivos Grandes e o desinstalador também estão abertos agora.";
 "Large Files and the uninstaller are ready, and Purge found a little more to clean too." = "Arquivos Grandes e o desinstalador estão prontos, e o Purge encontrou um pouco mais para limpar.";
@@ -839,6 +841,7 @@
 "Purge couldn't check whether an app has this file open." = "O Purge não conseguiu verificar se algum app está com este arquivo aberto.";
 "Purge couldn't check whether an app or tool is using this, so it left it alone." = "O Purge não conseguiu verificar se algum app ou ferramenta está usando este item, então não mexeu nele.";
 "An app or tool is using this, so Purge left it alone." = "Um app ou ferramenta está usando este item, então o Purge não mexeu nele.";
+"One of these copies is missing or has changed since the scan, so Purge left this one alone. Scan again to compare them." = "Uma destas cópias sumiu ou mudou desde a análise, então o Purge não mexeu nesta. Analise de novo para compará-las.";
 "Nothing moved. Something safe to clean was in use, or Purge couldn't check it." = "Nada foi movido. Algo que é seguro limpar estava em uso, ou o Purge não conseguiu verificar.";
 "Purge couldn't check whether these tools are in use, so it left them alone. Try again in a moment." = "O Purge não conseguiu verificar se estas ferramentas estão em uso, então não mexeu nelas. Tente de novo daqui a pouco.";
 "Purge couldn't find %@ on this Mac. Copy the command and run it in Terminal." = "O Purge não encontrou %@ neste Mac. Copie o comando e execute-o no Terminal.";
@@ -886,6 +889,7 @@
 "Purge looks in Applications, your home Applications folder, the Applications folder on each drive, and folders you add in Settings." = "O Purge procura em Aplicativos, na pasta Aplicativos da sua pasta pessoal, na pasta Aplicativos de cada disco e nas pastas que você adiciona nos Ajustes.";
 "Purge looks for tools a script installed in your home folder, tools installed with Homebrew, npm, pnpm, pipx, uv, or Cargo, and programs go install left." = "O Purge procura ferramentas instaladas por um script na sua pasta pessoal, ferramentas instaladas com Homebrew, npm, pnpm, pipx, uv ou Cargo e programas deixados pelo go install.";
 "pnpm's global packages changed since the scan, so Purge removed nothing. Scan again." = "Os pacotes globais do pnpm mudaram desde a análise, então o Purge não removeu nada. Analise novamente.";
+"The Homebrew settings file %@ lets it remove other formulae too, so Purge didn't run Homebrew. Delete its HOMEBREW_NO_AUTOREMOVE line, then try again." = "O arquivo de configurações do Homebrew %@ permite que ele remova outras fórmulas também, então o Purge não executou o Homebrew. Apague a linha HOMEBREW_NO_AUTOREMOVE dele e tente novamente.";
 "Purge moves each app and the items you keep ticked to the Trash. Nothing is deleted permanently, so you can put anything back if you change your mind." = "O Purge move cada app e os itens que você deixar marcados para o Lixo. Nada é apagado permanentemente, então você pode recuperar qualquer coisa se mudar de ideia.";
 "Purge needs Full Disk Access to remove this." = "O Purge precisa de Acesso Total ao Disco para remover isto.";
 "Purge never removes Apple's built-in apps." = "O Purge nunca remove os apps que vêm com o macOS.";
@@ -1846,6 +1850,7 @@
 "Kept in the Trash" = "Mantido no Lixo";
 "Locked or protected, so it can't be deleted here." = "Bloqueado ou protegido, não pode ser apagado aqui.";
 "Couldn't be deleted. Try again." = "Não foi possível apagar. Tente de novo.";
+"The copy you kept is missing or has changed, so this one stayed in the Trash." = "A cópia que você manteve sumiu ou mudou, então esta ficou no Lixo.";
 "Couldn't be deleted. It's in the folder %@ in your Trash." = "Não foi possível apagar. Está na pasta %@ no Lixo.";
 "Some items were no longer in the Trash, so Purge left them alone." = "Alguns itens não estavam mais no Lixo, então o Purge não mexeu neles.";
 "In use by %@." = "Em uso por %@.";
@@ -2038,3 +2043,16 @@
 "Completed %lld items." = "%lld itens concluídos.";
 "Some items failed" = "Alguns itens falharam";
 "Check command output for details." = "Verifique a saída do comando para detalhes.";
+
+/* VN projects (#591) */
+"VN Project %@" = "Projeto do VN %@";
+"VN Project, edited %@" = "Projeto do VN, editado em %@";
+"The clips in it may be your only copies" = "Os clipes nele podem ser suas únicas cópias";
+"VN Project, edited %@ (%lld clips)" = "Projeto do VN, editado em %1$@ (%2$lld clipes)";
+"The disk gave back less than was deleted. Time Machine snapshots may have held the rest." = "O disco recuperou menos espaço do que foi apagado. Os snapshots do Time Machine podem ter ocupado o restante.";
+"Show snapshots" = "Mostrar snapshots";
+"This space may not come back right away" = "Este espaço pode não voltar de imediato";
+"Time Machine snapshots may still hold it" = "Os snapshots do Time Machine ainda podem ocupá-lo";
+"The disk gave back less than was deleted" = "O disco recuperou menos espaço do que foi apagado";
+"Time Machine snapshots may hold the rest" = "Os snapshots do Time Machine podem estar ocupando o restante";
+"Show" = "Mostrar";

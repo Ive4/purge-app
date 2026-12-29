@@ -58,9 +58,12 @@ struct ContentView: View {
             .disabled(store.isManualCleaningInProgress)
             .overlay {
                 if isLifecycleActive, let session = store.interactiveSafeCleanupSession {
-                    SafeCleanupCelebrationOverlay(session: session) {
+                    SafeCleanupCelebrationOverlay(session: session, onShowSnapshots: {
                         completeInteractiveSafeCleanupCelebration()
-                    }
+                        store.openOverview(at: .timeMachineSnapshots)
+                    }, onDone: {
+                        completeInteractiveSafeCleanupCelebration()
+                    })
                     .transition(reduceMotion ? .opacity : .safeCleanupCelebrationBlur)
                     .zIndex(90)
                 }
@@ -74,9 +77,12 @@ struct ContentView: View {
                 }
 
                 if isLifecycleActive, let session = store.manualDeletionSession {
-                    SafeCleanupCelebrationOverlay(session: session) {
+                    SafeCleanupCelebrationOverlay(session: session, onShowSnapshots: {
                         completeDeletionSummary()
-                    }
+                        store.openOverview(at: .timeMachineSnapshots)
+                    }, onDone: {
+                        completeDeletionSummary()
+                    })
                     .transition(reduceMotion ? .opacity : .safeCleanupCelebrationBlur)
                     .zIndex(90)
                 }
@@ -634,16 +640,27 @@ struct ContentView: View {
 
     /// The Overview tab is two pages: the summary, and Everything else opened (#220).
     private var overviewScrollView: some View {
-        ScrollView {
-            switch store.overviewPage {
-            case .summary:
-                OverviewView()
-            case .everythingElse:
-                EverythingElseView()
+        ScrollViewReader { proxy in
+            ScrollView {
+                switch store.overviewPage {
+                case .summary:
+                    OverviewView()
+                case .everythingElse:
+                    EverythingElseView()
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(AppColors.surfaceBase)
+            // A row the finished screen sent the user to (#608) comes to the
+            // middle, once the page is laid out, as in Settings.
+            .task(id: store.overviewSpotlight) {
+                guard let row = store.overviewSpotlight else { return }
+                try? await Task.sleep(for: .milliseconds(80))
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) {
+                    proxy.scrollTo(row, anchor: .center)
+                }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(AppColors.surfaceBase)
     }
 
     private var isOnEverythingElsePage: Bool {
@@ -678,8 +695,8 @@ struct ContentView: View {
 
     private var selectedPageHeader: some View {
         // Periodic so "Scanned 5m ago" on the Overview moves without a store change.
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-            pageHeader(now: context.date)
+        PeriodicallyUpdated(interval: .seconds(30)) { now in
+            pageHeader(now: now)
         }
     }
 
@@ -1081,6 +1098,11 @@ private struct DiskSummaryRefreshModifier: ViewModifier {
                     // tiles and the new Trash figure together.
                     store.lookForTrashedEverythingElseTiles()
                 }
+            }
+            // An open Everything else folder that changed on disk while the window
+            // was closed or minimized is sized again when it shows.
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { _ in
+                store.everythingElseVisibilityChanged()
             }
             // The trash total moving is the signal that Purge (or Finder) just changed
             // what is on the volume, so the chart is re-read from the same event rather

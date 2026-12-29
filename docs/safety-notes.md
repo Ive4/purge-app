@@ -11,9 +11,141 @@ that belongs here, [SECURITY.md](../SECURITY.md) says how to report it.
 
 Newest first.
 
+## 2026-12-28: An uninstall during an app scan could miss another app that shares the files
+
+**Found internally** in the safety review of 1.23.0, no report ([#662](https://github.com/jithin-sabu/purge-app/issues/662)). **Fixed:** [#661](https://github.com/jithin-sabu/purge-app/pull/661), not yet shipped. **Affected:** v1.5.1 to v1.23.0.
+
+### What happened
+
+When Purge uninstalls an app, it holds back any leftover another installed app
+still uses, such as the settings two copies of one app share. The review sheet,
+the removal and the Retry of an app that would not move took the other installed
+apps from the list on screen. An app scan empties that list when it starts and
+fills it app by app, and Stop leaves it short. Remove an app before the scan had
+come to the second copy, and the shared files were offered and moved with it.
+Everything went to the Trash.
+
+Apple's own apps, and apps Purge remembers from unplugged drives, are read
+separately, so 1.23.0 did count those.
+
+### What changed
+
+All three now read the app folders from disk each time, away from the main
+thread, and add what they find to the list (`PurgeStore.keptApps`). They don't
+wait for the scan. When an app folder, a folder inside one, or an app's
+`Info.plist` is there and can't be read, an app may be missing, so every
+leftover stays. It has a Retry, which checks again, and so does the Retry of a
+single leftover that failed. An app on an unplugged drive also counts when
+another drive has a different app at the same path.
+
+### What would have caught it earlier
+
+A test where the second app is on disk and the scan has not reached it. The tests
+from before sent every app through the scan first. `anUninstallMidScanSeesAppsTheScanHasNotReached`,
+`aRetryMidScanSeesAppsTheScanHasNotReached`, `aReviewMidScanSeesAppsTheScanHasNotReached` and
+`leftoversStayWhileAnAppFolderCannotBeRead` in `PurgeTests/InstalledAppsScanTests.swift`, and
+`anAppAtTheSamePathOnAnotherDriveStillCounts` in `PurgeTests/DriveAppMemoryTests.swift`.
+
+## 2026-12-28: DaVinci Resolve's optimized media was Safe to Clean
+
+**Found internally** while reviewing which video editors Purge covers, no report. **Fixed:** [#664](https://github.com/jithin-sabu/purge-app/pull/664), not shipped yet. **Affected:** v1.8.1 to v1.23.0.
+
+### What happened
+
+DaVinci Resolve keeps two kinds of files in `~/Movies/CacheClip`. It renders
+the render cache again by itself while caching is on. Optimized media is
+different: these are lighter copies of the user's clips, made only when the
+user picks Generate Optimized Media. The
+[Resolve 14.3 manual](https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_14_Reference_Manual.pdf)
+says both go to the same folder and that optimized media is kept until it is
+deleted. In a
+[thread on Blackmagic's forum](https://forum.blackmagicdesign.com/viewtopic.php?t=60000),
+one user deleted the folder's contents and saw clips go offline until they
+generated the media again.
+
+Purge offered the whole folder as Safe to Clean, and its explanation said
+Resolve renders everything again as you work.
+
+### Who was affected
+
+Nobody reported a loss. Anyone who ran Clean Safe Items or a scheduled clean
+with this folder present had it moved to the Trash. The original clips were
+never touched, but making optimized media again takes time on a large project.
+
+### What changed
+
+The folder is Check First, so only a clean where the user picks it can take it.
+The explanation says which part Resolve makes again only when asked.
+
+### What would have caught it earlier
+
+Checking each part of a folder against the app's own manual, not only the part
+the folder is best known for. `resolveCacheClipIsNotSafeCleanup` in
+[`PurgeTests/AllowlistAuditTests.swift`](../PurgeTests/AllowlistAuditTests.swift)
+fails if the folder counts as Safe again.
+
+## 2026-12-26: An audit found five removals that could take too much
+
+**Found internally** in an audit of the whole code base, no report. **Fixed:** [#651](https://github.com/jithin-sabu/purge-app/pull/651), [#652](https://github.com/jithin-sabu/purge-app/pull/652), [#653](https://github.com/jithin-sabu/purge-app/pull/653), [#654](https://github.com/jithin-sabu/purge-app/pull/654) and [#655](https://github.com/jithin-sabu/purge-app/pull/655), shipped in v1.23.0. **Affected:** the versions named below, up to v1.22.0.
+
+### What happened
+
+Everything here went to the Trash, except the Homebrew formulae and what
+Delete Now… removes, which are gone permanently.
+
+- **Xcode Archives turned Safe** (since v1.1.0). The row is Check First, but the
+  code made it Safe when the folder held no `.xcarchive`. A folder of zipped
+  archives or exported apps then went with Clean Safe Items and scheduled
+  cleans. It also read as Safe when the folder couldn't be listed.
+- **Delete extra copies trusted an old list** (since v1.5.0). It never checked
+  that the copy it keeps was still there. Delete that copy in Finder after the
+  scan, or edit it, and the review moved the last good one. A Retry had the same
+  gap. So did Delete Now… (since v1.22.0), which deletes from the Trash
+  permanently when its switch in Settings is on.
+- **A `.sln` made `bin` and `obj` Safe** (since v1.4.0). `dotnet build` writes
+  them beside each project file. Beside a lone solution, a `bin` can be the
+  user's own scripts. In v1.22.0, Skip build folders in Time Machine also left
+  such a folder out of backups when it was on.
+- **Old editor data was offered for projects on an unplugged drive** (since
+  v1.8.1). Purge checked only paths that start with `/Volumes`. A project behind
+  a link in home, or in a folder a disk is mounted on, read as deleted. A
+  project that came back after the scan wasn't noticed either. The row is Check
+  First, and the data can hold AI chats.
+- **Removing a Homebrew tool removed others** (since v1.13.0). `brew uninstall`
+  goes on to remove every formula nothing needs any more. The confirm sheet
+  named only the tools the user ticked.
+
+### What changed
+
+Xcode Archives is always Check First. `DuplicateKeeperCheck` compares both files
+with what the scan read, right before each move and again on Retry. Before
+Delete Now… deletes a copy, it compares the kept file. On exFAT and FAT, which
+keep no change time, it compares the contents every time. Only a project file
+unlocks `bin` and `obj`, and the next Dev Projects scan puts the folders v1.22.0
+marked back into backups. A missing project counts as present when a link on the
+way leads nowhere, when nothing of it is left below the top of a drive, when its
+cloud provider's folder is gone, or when the deepest folder left is empty, and
+`FileDeleter` reads it again right before the move. `brew` runs with
+`HOMEBREW_NO_AUTOREMOVE`, and not at all while one of Homebrew's own settings
+files turns that off again.
+
+### What would have caught it earlier
+
+A test for each rule in the state where it is wrong, not only where it is right:
+`xcodeArchivesAreCheckFirstWhateverTheyHold` and
+`aProjectOnAnAbsentDriveCountsAsPresent` in `PurgeTests/AllowlistAuditTests.swift`,
+`PurgeTests/DuplicateKeeperCheckTests.swift`,
+`anExtraCopyStaysInTheTrashOnceTheKeptOneIsGone` in
+`PurgeTests/TrashedCopyTests.swift`,
+`aSolutionAloneDoesNotUnlockBuildOutput` in
+`PurgeTests/ProjectArtifactCatalogTests.swift`, and the `HOMEBREW_NO_AUTOREMOVE`
+checks in `PurgeTests/PackageManagerToolScannerTests.swift`,
+`PurgeTests/HomebrewCaskCatalogTests.swift` and
+`PurgeTests/PackageManagerUninstallerTests.swift`.
+
 ## 2026-12-18: An open file read as closed when its name had an accent or a narrow space
 
-**Found internally** in a live run for [#368](https://github.com/jithin-sabu/purge-app/issues/368), no report ([#576](https://github.com/jithin-sabu/purge-app/issues/576)). **Fixed:** [#576](https://github.com/jithin-sabu/purge-app/issues/576), not yet shipped. **Affected:** v1.13.0 to v1.21.1.
+**Found internally** in a live run for [#368](https://github.com/jithin-sabu/purge-app/issues/368), no report ([#576](https://github.com/jithin-sabu/purge-app/issues/576)). **Fixed:** [#577](https://github.com/jithin-sabu/purge-app/pull/577), shipped in v1.22.0. **Affected:** v1.13.0 to v1.21.1.
 
 ### What happened
 

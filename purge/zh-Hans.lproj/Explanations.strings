@@ -1084,7 +1084,7 @@
 
 /* davinci-cacheclip */
 "DaVinci Resolve Render Cache" = "DaVinci Resolve 渲染缓存";
-"Render cache and optimized media DaVinci Resolve keeps in your Movies folder. Resolve renders it again as you work, which takes time on large projects." = "DaVinci Resolve 保存在“影片”文件夹中的渲染缓存与优化媒体。继续工作时 Resolve 会重新渲染，大型项目需要一些时间。";
+"Render cache and optimized media from DaVinci Resolve. Resolve renders the cache again as you work, but makes optimized media again only if you ask it to." = "DaVinci Resolve 的渲染缓存与优化媒体。继续工作时 Resolve 会重新渲染缓存，但只有在你要求时才会重新生成优化媒体。";
 
 /* aerial-wallpaper-videos */
 "Aerial Wallpaper Videos" = "航拍壁纸视频";
@@ -1310,3 +1310,9 @@
 "Diagnostic logs stored by Discord. Never touches login state or voice settings. Safe to delete and recreated automatically." = "Discord 的诊断日志。不影响登录状态或语音设置。可安全删除并会自动重新生成。";
 "Slack Logs" = "Slack 日志";
 "Diagnostic logs stored by Slack. Never touches workspace logins. Safe to delete and recreated automatically." = "Slack 的诊断日志。不影响工作区登录。可安全删除并会自动重新生成。";
+/* sccache-cache */
+"sccache Compiler Cache" = "sccache 编译器缓存";
+"Compiled output sccache keeps to speed up builds. Stop sccache first, or it saves nothing new until it restarts. The next builds take longer." = "sccache 为加快构建而保存的编译输出。请先停止 sccache，否则它在重启前不会保存新内容。接下来的构建会更慢。";
+/* vn-project */
+"VN Project" = "VN 项目";
+"A video project in VN and the clips VN copied into it, which may be your only copies. VN can't open it again unless you put it back from the Trash." = "VN 中的视频项目，以及 VN 复制到其中的片段，这些可能是你仅有的副本。除非从废纸篓放回，否则 VN 无法再打开它。";

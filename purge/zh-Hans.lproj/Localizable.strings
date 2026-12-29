@@ -309,6 +309,8 @@
 "Keep one copy of each set and review the rest before deleting" = "每组保留一份副本，删除前检查其余副本";
 "Keeping" = "保留";
 "Kept, still used by %@" = "已保留，仍被 %@ 使用";
+"Purge can't read %@. An app there may use these leftovers, so they stay." = "Purge 无法读取 %@。其中的应用可能仍在使用这些残留文件，因此它们会保留。";
+"Purge couldn't read %@. An app there may use the leftovers, so Purge kept them." = "Purge 无法读取 %@。其中的应用可能仍在使用这些残留文件，因此 Purge 保留了它们。";
 "Large Files" = "大文件";
 "Large Files and the uninstaller are open now too." = "现在也可以使用大文件和卸载功能。";
 "Large Files and the uninstaller are ready, and Purge found a little more to clean too." = "大文件和应用卸载已就绪，Purge 还找到了一些可清理内容。";
@@ -485,6 +487,7 @@
 "Purge looks in Applications, your home Applications folder, the Applications folder on each drive, and folders you add in Settings." = "Purge 会检查系统和个人主文件夹中的“应用程序”文件夹、每个外接磁盘上的“应用程序”文件夹，以及你在设置中添加的文件夹。";
 "Purge looks for tools a script installed in your home folder, tools installed with Homebrew, npm, pnpm, pipx, uv, or Cargo, and programs go install left." = "Purge 会查找由安装脚本安装在个人文件夹中的工具、通过 Homebrew、npm、pnpm、pipx、uv 或 Cargo 安装的工具，以及 go install 留下的程序。";
 "pnpm's global packages changed since the scan, so Purge removed nothing. Scan again." = "自上次扫描后，pnpm 的全局软件包已发生变化，因此 Purge 未移除任何内容。请重新扫描。";
+"The Homebrew settings file %@ lets it remove other formulae too, so Purge didn't run Homebrew. Delete its HOMEBREW_NO_AUTOREMOVE line, then try again." = "Homebrew 设置文件 %@ 允许它同时移除其他 formula，因此 Purge 没有运行 Homebrew。请删除其中的 HOMEBREW_NO_AUTOREMOVE 这一行，然后重试。";
 "Purge moves each app and the items you keep ticked to the Trash. Nothing is deleted permanently, so you can put anything back if you change your mind." = "Purge 会将各应用及仍被勾选的项目移到废纸篓，不会永久删除。改变主意时可将它们恢复。";
 "Purge needs Full Disk Access to remove this." = "Purge 需要完全磁盘访问权限才能移除此内容。";
 "Purge opens when you need it and quits when you close the window." = "需要时打开 Purge，关闭窗口时退出。";
@@ -1359,6 +1362,7 @@
 "Purge couldn't check whether an app has this file open." = "Purge 无法确认是否有应用打开了此文件。";
 "Purge couldn't check whether an app or tool is using this, so it left it alone." = "Purge 无法确认是否有应用或工具正在使用此项目，因此未作处理。";
 "An app or tool is using this, so Purge left it alone." = "有应用或工具正在使用此项目，因此 Purge 未作处理。";
+"One of these copies is missing or has changed since the scan, so Purge left this one alone. Scan again to compare them." = "其中一份副本已不存在，或在扫描后已更改，因此 Purge 未处理这一份。请重新扫描以再次比较。";
 "Nothing moved. Something safe to clean was in use, or Purge couldn't check it." = "未移动任何项目。有可安全清理的项目正在使用中，或 Purge 无法检查。";
 "Keep this file only in iCloud?" = "只在 iCloud 中保留此文件吗？";
 "Keep Only in iCloud" = "只在 iCloud 中保留";
@@ -1920,6 +1924,7 @@
 "Kept in the Trash" = "仍留在废纸篓中";
 "Locked or protected, so it can't be deleted here." = "已锁定或受保护，无法在此删除。";
 "Couldn't be deleted. Try again." = "无法删除。请重试。";
+"The copy you kept is missing or has changed, so this one stayed in the Trash." = "保留的那份副本已不存在或已更改，因此这一份仍留在废纸篓中。";
 "Couldn't be deleted. It's in the folder %@ in your Trash." = "无法删除。它在废纸篓的“%@”文件夹中。";
 "Some items were no longer in the Trash, so Purge left them alone." = "部分项目已不在废纸篓中，Purge 未对其进行任何操作。";
 "In use by %@." = "正被 %@ 使用。";
@@ -2112,3 +2117,16 @@
 "Completed %lld items." = "已完成 %lld 项。";
 "Some items failed" = "部分项目失败";
 "Check command output for details." = "请查看命令输出了解详情。";
+
+/* VN projects (#591) */
+"VN Project %@" = "VN 项目 %@";
+"VN Project, edited %@" = "VN 项目，编辑于 %@";
+"VN Project, edited %@ (%lld clips)" = "VN 项目，编辑于 %1$@（%2$lld 个片段）";
+"The clips in it may be your only copies" = "其中的片段可能是你仅有的副本";
+"The disk gave back less than was deleted. Time Machine snapshots may have held the rest." = "磁盘释放的空间少于已删除的内容。其余空间当时可能被时间机器快照占用。";
+"Show snapshots" = "显示快照";
+"This space may not come back right away" = "这部分空间可能不会立即释放";
+"Time Machine snapshots may still hold it" = "可能仍被时间机器快照占用";
+"The disk gave back less than was deleted" = "磁盘释放的空间少于已删除的内容";
+"Time Machine snapshots may hold the rest" = "其余空间可能仍被时间机器快照占用";
+"Show" = "显示";

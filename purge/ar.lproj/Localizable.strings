@@ -545,6 +545,8 @@
 "Kept" = "مُبقى";
 "Kept only in iCloud" = "مُبقى في iCloud فقط";
 "Kept, still used by %@" = "مُبقى، لا يزال %@ يستخدمه";
+"Purge can't read %@. An app there may use these leftovers, so they stay." = "يتعذّر على Purge قراءة %@. قد يستخدم تطبيق هناك هذه الملفات المتبقية، لذا ستبقى في مكانها.";
+"Purge couldn't read %@. An app there may use the leftovers, so Purge kept them." = "تعذّر على Purge قراءة %@. قد يستخدم تطبيق هناك الملفات المتبقية، لذا أبقى عليها Purge.";
 "Large Files" = "الملفات الكبيرة";
 "Large Files and the uninstaller are open now too." = "أصبحت الملفات الكبيرة وأداة إلغاء التثبيت متاحتين الآن أيضًا.";
 "Large Files and the uninstaller are ready, and Purge found a little more to clean too." = "الملفات الكبيرة وأداة إلغاء التثبيت جاهزتان، وعثر Purge أيضًا على المزيد مما يمكن تنظيفه.";
@@ -849,6 +851,7 @@
 "Purge couldn't check whether an app has this file open." = "تعذّر على Purge التحقق مما إذا كان أحد التطبيقات يفتح هذا الملف.";
 "Purge couldn't check whether an app or tool is using this, so it left it alone." = "تعذّر على Purge التحقق مما إذا كان أحد التطبيقات أو الأدوات يستخدم هذا العنصر، لذلك تركه كما هو.";
 "An app or tool is using this, so Purge left it alone." = "يستخدم أحد التطبيقات أو الأدوات هذا العنصر، لذلك تركه Purge كما هو.";
+"One of these copies is missing or has changed since the scan, so Purge left this one alone. Scan again to compare them." = "إحدى هاتين النسختين مفقودة أو تغيّرت منذ الفحص، لذلك ترك Purge هذه النسخة كما هي. افحص مجددًا للمقارنة بينهما.";
 "Nothing moved. Something safe to clean was in use, or Purge couldn't check it." = "لم يُنقل أي شيء. كان أحد العناصر التي يمكن تنظيفها بأمان قيد الاستخدام، أو تعذّر على Purge التحقق منه.";
 "Purge couldn't check whether these tools are in use, so it left them alone. Try again in a moment." = "تعذّر على Purge التحقق مما إذا كانت هذه الأدوات قيد الاستخدام، لذا تركها دون تغيير. أعد المحاولة بعد لحظات.";
 "Purge couldn't find %@ on this Mac. Copy the command and run it in Terminal." = "تعذّر على Purge العثور على %@ على هذا الـ Mac. انسخ الأمر وشغّله في Terminal.";
@@ -897,6 +900,7 @@
 "Purge looks in Applications, your home Applications folder, the Applications folder on each drive, and folders you add in Settings." = "يبحث Purge في Applications، ومجلد Applications في مجلد المنزل، ومجلد Applications على كل قرص، والمجلدات التي تضيفها في الإعدادات.";
 "Purge looks for tools a script installed in your home folder, tools installed with Homebrew, npm, pnpm, pipx, uv, or Cargo, and programs go install left." = "يبحث Purge عن الأدوات التي ثبّتها سكربت في مجلدك الرئيسي، والأدوات المثبّتة عبر Homebrew أو npm أو pnpm أو pipx أو uv أو Cargo، والبرامج التي تركها الأمر go install.";
 "pnpm's global packages changed since the scan, so Purge removed nothing. Scan again." = "تغيّرت حزم pnpm العامة منذ الفحص، لذلك لم يُزِل Purge شيئًا. افحص مجددًا.";
+"The Homebrew settings file %@ lets it remove other formulae too, so Purge didn't run Homebrew. Delete its HOMEBREW_NO_AUTOREMOVE line, then try again." = "يسمح ملف إعدادات Homebrew %@ له بإزالة صيغ أخرى أيضًا، لذلك لم يُشغِّل Purge أداة Homebrew. احذف منه سطر HOMEBREW_NO_AUTOREMOVE، ثم حاول مجددًا.";
 "Purge moves each app and the items you keep ticked to the Trash. Nothing is deleted permanently, so you can put anything back if you change your mind." = "ينقل Purge كل تطبيق والعناصر التي تُبقيها محددة إلى سلة المهملات. لا يُحذف أي شيء نهائيًا، لذا يمكنك إعادة أي شيء إذا غيّرت رأيك.";
 "Purge needs Full Disk Access to remove this." = "يحتاج Purge إلى الوصول الكامل إلى القرص لإزالة هذا.";
 "Purge never removes Apple's built-in apps." = "لا يزيل Purge أبدًا تطبيقات Apple المضمّنة.";
@@ -1854,6 +1858,7 @@
 "Kept in the Trash" = "بقي في سلة المهملات";
 "Locked or protected, so it can't be deleted here." = "مقفل أو محمي، ولا يمكن حذفه من هنا.";
 "Couldn't be deleted. Try again." = "تعذّر حذفه. أعد المحاولة.";
+"The copy you kept is missing or has changed, so this one stayed in the Trash." = "النسخة التي احتفظت بها مفقودة أو تغيّرت، لذلك بقيت هذه النسخة في سلة المهملات.";
 "Couldn't be deleted. It's in the folder %@ in your Trash." = "تعذّر حذفه. إنه في المجلد «%@» في سلة المهملات.";
 "Some items were no longer in the Trash, so Purge left them alone." = "لم تعد بعض العناصر في سلة المهملات، لذا لم يمسّها Purge.";
 "In use by %@." = "قيد الاستخدام من قِبل %@.";
@@ -2046,3 +2051,16 @@
 "Completed %lld items." = "اكتمل %lld عنصر.";
 "Some items failed" = "فشلت بعض العناصر";
 "Check command output for details." = "تحقق من مخرجات الأمر للتفاصيل.";
+
+/* VN projects (#591) */
+"VN Project %@" = "مشروع VN %@";
+"VN Project, edited %@" = "مشروع VN، عُدّل في %@";
+"The clips in it may be your only copies" = "قد تكون المقاطع التي فيه نسخك الوحيدة";
+"VN Project, edited %@ (%lld clips)" = "مشروع VN، عُدّل في %1$@ (%2$lld مقطع)";
+"The disk gave back less than was deleted. Time Machine snapshots may have held the rest." = "استعاد القرص مساحة أقل مما حُذف. ربما كانت لقطات Time Machine تشغل الباقي.";
+"Show snapshots" = "إظهار اللقطات";
+"This space may not come back right away" = "قد لا تُستعاد هذه المساحة فورًا";
+"Time Machine snapshots may still hold it" = "قد تظل لقطات Time Machine تشغلها";
+"The disk gave back less than was deleted" = "استعاد القرص مساحة أقل مما حُذف";
+"Time Machine snapshots may hold the rest" = "قد تكون لقطات Time Machine تشغل الباقي";
+"Show" = "إظهار";
