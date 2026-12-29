@@ -450,7 +450,7 @@ struct ScanListRowBuildTests {
                 case .appCaches: CachesTab()
                 case .devTools: DevToolsView(isLoading: false, scanPhase: .idle, usesExternalScrollContainer: true)
                 case .largeFiles: FilesTab()
-                case .overview, .uninstaller, .settings, .about: EmptyView()
+                case .overview, .uninstaller, .appUpdates, .settings, .about: EmptyView()
                 }
             }
         }
